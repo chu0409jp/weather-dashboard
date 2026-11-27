@@ -3,50 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MyWeather v7</title>
+<title>MyWeather v8</title>
 <style>
-*{box-sizing:border-box;}
-body{margin:0;padding:12px;background:#071a3d;color:#fff;font-family:"Microsoft JhengHei",sans-serif;}
-.container{max-width:1400px;margin:auto;}
-h1{text-align:center;margin:10px 0 15px;}
-.toolbar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:15px;}
-input{padding:8px;border:none;border-radius:8px;}
-button{cursor:pointer;}
-.add-btn{border:none;border-radius:8px;background:#4caf50;color:white;padding:8px 12px;}
-.refresh-btn{border:none;border-radius:8px;background:#2196f3;color:white;padding:8px 12px;}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;}
-.card{border-radius:16px;padding:12px;color:black;box-shadow:0 3px 10px rgba(0,0,0,.25);}
-.city{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:bold;cursor:pointer;}
-.city-actions{display:flex;gap:2px;}
-.city-actions button{border:none;border-radius:6px;padding:4px 6px;background:white;}
-.delete-btn{background:red!important;color:white;}
-.temp{font-size:32px;font-weight:bold;margin:6px 0;}
-.desc{margin-bottom:8px;font-size:14px;}
-.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:14px;}
-.forecast{display:flex;overflow-x:auto;gap:6px;margin-top:10px;}
-.forecast-item{min-width:100px;text-align:center;padding:4px;border-radius:8px;background:rgba(255,255,255,.25);font-size:12px;}
-.footer{text-align:center;margin-top:15px;color:#ccc;font-size:12px;}
-</style></head><body><div class="container">
-<h1>🌤 自製天氣APP v7</h1>
-<div class="toolbar"><input id="cityInput" placeholder="輸入城市名稱 (例: 品川区、習志野市)"><button class="add-btn" onclick="addCity()">➕ 新增城市</button><button class="refresh-btn" onclick="loadAllWeather()">🔄 Refresh</button></div>
-<div id="myWeather">⏳ 正在取得GPS定位...</div><div id="weatherGrid" class="grid"></div><div id="updateTime" class="footer"></div></div>
+*{box-sizing:border-box}
+:root{color-scheme:dark}
+body{margin:0;padding:12px;min-height:100vh;background:radial-gradient(circle at top,#12396f 0,#071a3d 45%,#031026 100%);color:#fff;font-family:"Microsoft JhengHei",sans-serif}
+.container{max-width:1400px;margin:auto}
+h1{text-align:center;margin:10px 0 15px}.subtitle{text-align:center;color:#b9c9e8;margin:-8px 0 14px;font-size:13px}
+.toolbar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:15px}
+input{min-width:250px;padding:9px 11px;border:1px solid rgba(255,255,255,.25);border-radius:8px;background:#fff;color:#111;outline:none}
+input:focus{box-shadow:0 0 0 3px rgba(33,150,243,.3)}
+button{cursor:pointer;transition:transform .15s,filter .15s}button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
+.add-btn,.refresh-btn{border:none;border-radius:8px;color:#fff;padding:9px 13px}.add-btn{background:#4caf50}.refresh-btn{background:#2196f3}.refresh-btn:disabled{opacity:.65;cursor:wait}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:10px}
+.card{position:relative;isolation:isolate;overflow:hidden;border-radius:16px;padding:14px;color:#061a30;box-shadow:0 5px 16px rgba(0,0,0,.32);transition:transform .25s,box-shadow .25s;min-height:150px}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.38)}
+.card-content{position:relative;z-index:3}
+.ice-card{color:#00345b;border:2px solid rgba(255,255,255,.88);background:linear-gradient(135deg,rgba(255,255,255,.92) 0%,rgba(218,245,255,.77) 24%,rgba(138,213,248,.58) 52%,rgba(225,250,255,.78) 76%,rgba(255,255,255,.92) 100%);backdrop-filter:blur(12px) saturate(135%);-webkit-backdrop-filter:blur(12px) saturate(135%);box-shadow:inset 0 0 18px rgba(255,255,255,.95),inset 0 0 42px rgba(120,205,245,.58),0 0 18px rgba(155,226,255,.72),0 8px 28px rgba(0,30,70,.36)}
+.ice-card::before{content:"";position:absolute;z-index:1;top:-85%;left:-90%;width:80%;height:280%;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.2) 40%,rgba(255,255,255,.9) 50%,rgba(255,255,255,.25) 60%,transparent 70%);transform:rotate(18deg);animation:iceShine 5s ease-in-out infinite;pointer-events:none}
+.ice-card::after{content:"❄";position:absolute;z-index:2;right:13px;bottom:5px;font-size:62px;color:rgba(255,255,255,.42);text-shadow:0 0 12px rgba(120,205,255,.8);pointer-events:none}
+.ice-cracks{position:absolute;z-index:2;inset:0;opacity:.32;pointer-events:none;background:linear-gradient(38deg,transparent 48%,rgba(255,255,255,.9) 49%,transparent 50%) 15% 30%/90px 70px no-repeat,linear-gradient(145deg,transparent 48%,rgba(255,255,255,.75) 49%,transparent 50%) 88% 22%/110px 85px no-repeat}
+@keyframes iceShine{0%,30%{left:-90%}70%,100%{left:135%}}
+.city{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:18px;font-weight:bold;cursor:pointer}.city-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.city-actions{display:flex;gap:3px;flex-shrink:0}.city-actions button{border:none;border-radius:6px;padding:4px 7px;background:rgba(255,255,255,.92);color:#111}.delete-btn{background:#e53935!important;color:#fff!important}
+.temp{font-size:32px;font-weight:bold;margin:7px 0}.desc{margin-bottom:8px;font-size:14px}.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:14px}.forecast{display:flex;overflow-x:auto;gap:6px;margin-top:11px;padding-bottom:3px;scrollbar-width:thin}.forecast-item{min-width:112px;text-align:center;padding:7px 5px;border:1px solid rgba(255,255,255,.3);border-radius:9px;background:rgba(255,255,255,.25);font-size:12px;line-height:1.55}.ice-card .forecast-item{background:rgba(255,255,255,.36)}
+.status-card{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.18);margin-bottom:10px}.error-card{background:#ffe0e0;color:#7a1111}.footer{text-align:center;margin-top:15px;color:#c5d1e8;font-size:12px}.loading{opacity:.74}.empty{text-align:center;color:#c5d1e8;padding:22px}
+@media(max-width:520px){body{padding:8px}.grid{grid-template-columns:1fr}input{width:100%;min-width:0}.toolbar button{flex:1}.forecast-item{min-width:105px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🌤 簡單天氣 APP v8</h1>
+<div class="subtitle">Open-Meteo｜每 30 分鐘自動更新</div>
+<div class="toolbar">
+<input id="cityInput" type="search" placeholder="輸入城市名稱（例：品川区、習志野市）" autocomplete="off">
+<button class="add-btn" id="addButton" type="button">➕ 新增城市</button>
+<button class="refresh-btn" id="refreshButton" type="button">🔄 立即更新</button>
+</div>
+<div id="myWeather" class="card status-card"><div class="card-content">⏳ 正在取得 GPS 定位...</div></div>
+<div id="weatherGrid" class="grid"></div>
+<div id="updateTime" class="footer"></div>
+</div>
 <script>
-const cityDatabase={台北:{name:'台北',lat:25.0330,lon:121.5654},東京:{name:'東京',lat:35.6762,lon:139.6503},大阪:{name:'大阪',lat:34.6937,lon:135.5023},哈爾濱:{name:'哈爾濱',lat:45.8038,lon:126.5350},米澤:{name:'米澤',lat:37.9222,lon:140.1167},上海:{name:'上海',lat:31.2304,lon:121.4737}};
-let cities=JSON.parse(localStorage.getItem('cities'))||Object.values(cityDatabase);
-let expandedCity=null;
-function saveCities(){localStorage.setItem('cities',JSON.stringify(cities));}
-function getColor(t){if(t<=0)return '#fff';if(t<=10)return '#bde0ff';if(t<=22)return '#fff2a8';if(t<=29)return '#f7d34a';if(t<=36)return '#ffb54a';return '#ff5555';}
-function weatherCode(c){const m={0:'☀️ 晴天',1:'🌤 晴時多雲',2:'⛅ 多雲',3:'☁️ 陰天',45:'🌫 有霧',48:'🌫 濃霧',51:'🌦 毛毛雨',61:'🌧 下雨',71:'❄️ 下雪',95:'⛈ 雷雨'};return m[c]||'🌤';}
-function rainDesc(r){if(r===0)return `☀️ 沒下雨 (${r} mm)`;if(r<=1)return `🌦️ 小雨 (${r} mm)`;if(r<=5)return `🌧️ 中雨 (${r} mm)`;if(r<=20)return `⛈️ 大雨 (${r} mm)`;return `🚨 豪雨 (${r} mm)`;}
-async function fetchWeather(url){try{const r=await fetch(url);if(!r.ok)throw new Error();return await r.json();}catch(e){return null;}}
-async function searchCity(cityName){const url=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityName)}&count=1&language=ja&format=json`;const r=await fetch(url);const d=await r.json();if(!d.results||d.results.length===0)return null;return {name:d.results[0].name,lat:d.results[0].latitude,lon:d.results[0].longitude};}
-function toggleForecast(name){expandedCity=(expandedCity===name)?null:name;loadAllWeather();}
-async function loadMyWeather(lat,lon){const url=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=temperature_2m,precipitation&timezone=auto`;const data=await fetchWeather(url);if(!data){document.getElementById('myWeather').innerHTML='❌ 取得失敗';return;}let html=`<div class="card" style="background:${getColor(data.current_weather.temperature)}"><div class="city">📍目前位置（GPS）</div><div class="temp">${data.current_weather.temperature}°C</div><div class="forecast">`;const now=new Date();const startIndex=data.hourly.time.findIndex(t=>new Date(t)>=now);for(let i=0;i<6;i++){const hh=new Date(data.hourly.time[startIndex+i]).getHours().toString().padStart(2,'0');const rain=data.hourly.precipitation[startIndex+i]||0;html+=`<div class="forecast-item">${hh}:00<br>🌡️ ${data.hourly.temperature_2m[startIndex+i]}°C<br>${rainDesc(rain)}</div>`;}html+='</div></div>';document.getElementById('myWeather').innerHTML=html;}
-async function createCard(city){const url=`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&current_weather=true&daily=temperature_2m_max,temperature_2m_min&hourly=relativehumidity_2m,precipitation_probability,temperature_2m,precipitation&timezone=auto`;const data=await fetchWeather(url);if(!data)return '';const temp=data.current_weather.temperature;let detailHtml='';if(expandedCity===city.name){const now=new Date();const idx=data.hourly.time.findIndex(t=>new Date(t)>=now);detailHtml='<div class="forecast">';for(let i=0;i<6;i++){if(idx+i>=data.hourly.time.length)break;const hh=new Date(data.hourly.time[idx+i]).getHours().toString().padStart(2,'0');const rain=data.hourly.precipitation[idx+i]||0;detailHtml+=`<div class="forecast-item">${hh}:00<br>🌡️ ${data.hourly.temperature_2m[idx+i]}°C<br>${rainDesc(rain)}</div>`;}detailHtml+='</div>';}return `<div class="card" style="background:${getColor(temp)}"><div class="city" onclick="toggleForecast('${city.name}')"><span>${expandedCity===city.name?'▼':'▶'} ${city.name}</span><div class="city-actions" onclick="event.stopPropagation();"><button onclick="moveUp('${city.name}')">⬆️</button><button onclick="moveDown('${city.name}')">⬇️</button><button class="delete-btn" onclick="removeCity('${city.name}')">🗑️</button></div></div><div class="temp">🌡️ ${temp}°C</div><div class="desc">${weatherCode(data.current_weather.weathercode)}</div><div class="info-grid"><div>💧 ${data.hourly.relativehumidity_2m[0]}%</div><div>☔ ${(data.hourly.precipitation_probability?.[0]??0)}%</div><div>⬆ ${data.daily.temperature_2m_max[0]}°C</div><div>⬇ ${data.daily.temperature_2m_min[0]}°C</div></div>${detailHtml}</div>`;}
-async function loadAllWeather(){const cards=await Promise.all(cities.map(c=>createCard(c)));document.getElementById('weatherGrid').innerHTML=cards.join('');document.getElementById('updateTime').innerText='Last Update : '+new Date().toLocaleString();}
-async function addCity(){const cityName=document.getElementById('cityInput').value.trim();if(!cityName)return;const city=await searchCity(cityName);if(!city){alert('找不到城市');return;}if(cities.some(c=>c.name===city.name)){alert('城市已存在');return;}cities.push(city);saveCities();loadAllWeather();document.getElementById('cityInput').value='';}
-function removeCity(n){cities=cities.filter(c=>c.name!==n);saveCities();loadAllWeather();}
-function moveUp(n){const i=cities.findIndex(c=>c.name===n);if(i<=0)return;[cities[i-1],cities[i]]=[cities[i],cities[i-1]];saveCities();loadAllWeather();}
-function moveDown(n){const i=cities.findIndex(c=>c.name===n);if(i<0||i===cities.length-1)return;[cities[i+1],cities[i]]=[cities[i],cities[i+1]];saveCities();loadAllWeather();}
-navigator.geolocation.getCurrentPosition(async p=>{await loadMyWeather(p.coords.latitude,p.coords.longitude);},()=>{document.getElementById('myWeather').innerHTML='❌ 無法取得GPS定位';},{enableHighAccuracy:true,timeout:10000,maximumAge:300000});loadAllWeather();
-</script></body></html>
+"use strict";
+const AUTO_REFRESH_MS=30*60*1000;
+const ICE_THRESHOLD=-4.9;
+const CITY_STORAGE_KEY="myWeatherV8Cities";
+const cityDatabase=[
+{name:"台北",lat:25.0330,lon:121.5654,country:"台灣"},{name:"東京",lat:35.6762,lon:139.6503,country:"日本"},{name:"大阪",lat:34.6937,lon:135.5023,country:"日本"},{name:"哈爾濱",lat:45.8038,lon:126.5350,country:"中國"},{name:"米澤",lat:37.9222,lon:140.1167,country:"日本"},{name:"上海",lat:31.2304,lon:121.4737,country:"中國"}
+];
+let cities=loadCities();let expandedCityId=null;let gpsPosition=null;let isRefreshing=false;
+const weatherGrid=document.getElementById("weatherGrid"),myWeather=document.getElementById("myWeather"),updateTime=document.getElementById("updateTime"),cityInput=document.getElementById("cityInput"),refreshButton=document.getElementById("refreshButton");
+function cityId(city){return `${Number(city.lat).toFixed(4)},${Number(city.lon).toFixed(4)}`}
+function loadCities(){try{const saved=JSON.parse(localStorage.getItem(CITY_STORAGE_KEY));if(Array.isArray(saved))return saved.map(c=>({...c,id:c.id||cityId(c)}));}catch(e){console.warn("LocalStorage 讀取失敗",e)}return cityDatabase.map(c=>({...c,id:cityId(c)}))}
+function saveCities(){try{localStorage.setItem(CITY_STORAGE_KEY,JSON.stringify(cities))}catch(e){console.warn("LocalStorage 儲存失敗",e)}}
+function getColor(t){if(t<=0)return "#fff";if(t<=10)return "#bde0ff";if(t<=22)return "#fff2a8";if(t<=29)return "#f7d34a";if(t<=36)return "#ffb54a";return "#ff6b6b"}
+function cardAttributes(temp){return temp<=ICE_THRESHOLD?{className:"card ice-card",style:""}:{className:"card",style:`background:${getColor(temp)}`}}
+function weatherCode(c){const m={0:"☀️ 晴天",1:"🌤 晴時多雲",2:"⛅ 多雲",3:"☁️ 陰天",45:"🌫 有霧",48:"🌫 霧凇",51:"🌦 毛毛雨",53:"🌦 中度毛毛雨",55:"🌧 強毛毛雨",56:"🌧 凍毛毛雨",57:"🌧 強凍毛毛雨",61:"🌧 小雨",63:"🌧 中雨",65:"🌧 大雨",66:"🌧 凍雨",67:"🌧 強凍雨",71:"❄️ 小雪",73:"❄️ 中雪",75:"❄️ 大雪",77:"🌨 雪粒",80:"🌦 小陣雨",81:"🌧 中陣雨",82:"⛈ 強陣雨",85:"🌨 小陣雪",86:"❄️ 強陣雪",95:"⛈ 雷雨",96:"⛈ 雷雨伴小冰雹",99:"⛈ 雷雨伴大冰雹"};return m[c]||`🌤 天氣代碼 ${c}`}
+function rainDesc(r){const value=Number(r)||0;if(value===0)return `☀️ 無降雨 (${value} mm)`;if(value<=1)return `🌦 小雨 (${value} mm)`;if(value<=5)return `🌧 中雨 (${value} mm)`;if(value<=20)return `⛈ 大雨 (${value} mm)`;return `🚨 豪雨 (${value} mm)`}
+function escapeHtml(v){return String(v).replace(/[&<>'"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[ch]))}
+async function fetchJson(url){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const response=await fetch(url,{signal:controller.signal});if(!response.ok)throw new Error(`HTTP ${response.status}`);return await response.json()}catch(error){console.error("API 取得失敗：",url,error);return null}finally{clearTimeout(timer)}}
+async function searchCity(name){const url=`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=5&language=zh&format=json`;const data=await fetchJson(url);if(!data?.results?.length)return null;const r=data.results[0];return{name:r.name,admin:r.admin1||"",country:r.country||"",lat:r.latitude,lon:r.longitude,id:cityId({lat:r.latitude,lon:r.longitude})}}
+function forecastUrl(lat,lon){const params=new URLSearchParams({latitude:lat,longitude:lon,current:"temperature_2m,relative_humidity_2m,precipitation,weather_code",hourly:"temperature_2m,relative_humidity_2m,precipitation_probability,precipitation,weather_code",daily:"temperature_2m_max,temperature_2m_min",timezone:"auto",forecast_days:"2"});return `https://api.open-meteo.com/v1/forecast?${params}`}
+function currentHourIndex(data){if(!data?.hourly?.time?.length)return 0;const now=Date.now();const exact=data.hourly.time.findIndex(t=>new Date(t).getTime()>=now);return exact>=0?exact:data.hourly.time.length-1}
+function buildForecast(data,startIndex){let html='<div class="forecast">';for(let i=0;i<6;i++){const idx=startIndex+i;if(idx>=data.hourly.time.length)break;const date=new Date(data.hourly.time[idx]);const hh=date.getHours().toString().padStart(2,"0");html+=`<div class="forecast-item"><strong>${hh}:00</strong><br>🌡️ ${data.hourly.temperature_2m[idx]}°C<br>☔ ${data.hourly.precipitation_probability?.[idx]??0}%<br>${rainDesc(data.hourly.precipitation?.[idx]??0)}</div>`}return html+"</div>"}
+async function loadMyWeather(lat,lon){const data=await fetchJson(forecastUrl(lat,lon));if(!data?.current){myWeather.className="card error-card";myWeather.innerHTML='<div class="card-content">❌ GPS 天氣取得失敗，請按「立即更新」重試。</div>';return}const temp=data.current.temperature_2m,attr=cardAttributes(temp),idx=currentHourIndex(data);myWeather.className=attr.className;myWeather.style.cssText=attr.style;myWeather.innerHTML=`${temp<=ICE_THRESHOLD?'<div class="ice-cracks"></div>':''}<div class="card-content"><div class="city"><span class="city-name">📍 目前位置（GPS）</span></div><div class="temp">🌡️ ${temp}°C</div><div class="desc">${weatherCode(data.current.weather_code)}</div><div class="info-grid"><div>💧 ${data.current.relative_humidity_2m??data.hourly.relative_humidity_2m[idx]}%</div><div>🌧 ${data.current.precipitation??0} mm</div><div>⬆ ${data.daily.temperature_2m_max[0]}°C</div><div>⬇ ${data.daily.temperature_2m_min[0]}°C</div></div>${buildForecast(data,idx)}</div>`}
+async function createCard(city){const data=await fetchJson(forecastUrl(city.lat,city.lon));if(!data?.current)return `<div class="card error-card"><div class="card-content"><div class="city"><span>${escapeHtml(city.name)}</span></div><p>❌ 天氣資料取得失敗</p></div></div>`;const temp=data.current.temperature_2m,attr=cardAttributes(temp),idx=currentHourIndex(data),expanded=expandedCityId===city.id,label=[city.name,city.admin,city.country].filter(Boolean).join(" · ");return `<div class="${attr.className}" style="${attr.style}" data-card-id="${escapeHtml(city.id)}">${temp<=ICE_THRESHOLD?'<div class="ice-cracks"></div>':''}<div class="card-content"><div class="city" data-action="toggle" data-id="${escapeHtml(city.id)}"><span class="city-name">${expanded?"▼":"▶"} ${escapeHtml(label)}</span><div class="city-actions"><button type="button" title="上移" data-action="up" data-id="${escapeHtml(city.id)}">⬆️</button><button type="button" title="下移" data-action="down" data-id="${escapeHtml(city.id)}">⬇️</button><button type="button" title="刪除" class="delete-btn" data-action="delete" data-id="${escapeHtml(city.id)}">🗑️</button></div></div><div class="temp">🌡️ ${temp}°C</div><div class="desc">${weatherCode(data.current.weather_code)}</div><div class="info-grid"><div>💧 ${data.current.relative_humidity_2m??data.hourly.relative_humidity_2m[idx]}%</div><div>☔ ${data.hourly.precipitation_probability?.[idx]??0}%</div><div>⬆ ${data.daily.temperature_2m_max[0]}°C</div><div>⬇ ${data.daily.temperature_2m_min[0]}°C</div></div>${expanded?buildForecast(data,idx):""}</div></div>`}
+async function loadAllWeather(){if(isRefreshing)return;isRefreshing=true;refreshButton.disabled=true;refreshButton.textContent="⏳ 更新中";weatherGrid.classList.add("loading");try{const jobs=[...cities.map(createCard),gpsPosition?loadMyWeather(gpsPosition.lat,gpsPosition.lon):Promise.resolve()];const results=await Promise.all(jobs);const cards=results.slice(0,cities.length);weatherGrid.innerHTML=cards.join("")||'<div class="empty">尚未加入城市。</div>';const next=new Date(Date.now()+AUTO_REFRESH_MS);updateTime.textContent=`最後更新：${new Date().toLocaleString()}｜下次自動更新：約 ${next.toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}`;}finally{isRefreshing=false;refreshButton.disabled=false;refreshButton.textContent="🔄 立即更新";weatherGrid.classList.remove("loading")}}
+async function addCity(){const query=cityInput.value.trim();if(!query)return;const button=document.getElementById("addButton");button.disabled=true;button.textContent="搜尋中...";try{const city=await searchCity(query);if(!city){alert("找不到城市，請嘗試日文、中文或英文名稱。");return}if(cities.some(c=>c.id===city.id)){alert("城市已存在。");return}cities.push(city);saveCities();cityInput.value="";await loadAllWeather()}finally{button.disabled=false;button.textContent="➕ 新增城市"}}
+function findIndex(id){return cities.findIndex(c=>c.id===id)}
+async function handleGridClick(event){const button=event.target.closest("[data-action]");if(!button)return;event.stopPropagation();const action=button.dataset.action,id=button.dataset.id,index=findIndex(id);if(action==="toggle"){expandedCityId=expandedCityId===id?null:id;await loadAllWeather();return}if(index<0)return;if(action==="delete"){cities.splice(index,1);if(expandedCityId===id)expandedCityId=null}else if(action==="up"&&index>0){[cities[index-1],cities[index]]=[cities[index],cities[index-1]]}else if(action==="down"&&index<cities.length-1){[cities[index+1],cities[index]]=[cities[index],cities[index+1]]}else{return}saveCities();await loadAllWeather()}
+function locateGps(){if(!navigator.geolocation){myWeather.className="card error-card";myWeather.innerHTML='<div class="card-content">❌ 此瀏覽器不支援 GPS 定位。</div>';return}navigator.geolocation.getCurrentPosition(async position=>{gpsPosition={lat:position.coords.latitude,lon:position.coords.longitude};await loadMyWeather(gpsPosition.lat,gpsPosition.lon)},()=>{myWeather.className="card status-card";myWeather.innerHTML='<div class="card-content">⚠️ 無法取得 GPS 定位。請確認瀏覽器定位權限；其他城市仍可正常使用。</div>'},{enableHighAccuracy:true,timeout:10000,maximumAge:300000})}
+document.getElementById("addButton").addEventListener("click",addCity);refreshButton.addEventListener("click",async()=>{if(gpsPosition)await loadMyWeather(gpsPosition.lat,gpsPosition.lon);await loadAllWeather()});cityInput.addEventListener("keydown",e=>{if(e.key==="Enter")addCity()});weatherGrid.addEventListener("click",handleGridClick);
+locateGps();loadAllWeather();setInterval(async()=>{if(document.visibilityState!=="visible")return;if(gpsPosition)await loadMyWeather(gpsPosition.lat,gpsPosition.lon);await loadAllWeather()},AUTO_REFRESH_MS);
+document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="visible"){const text=updateTime.textContent;const match=text.match(/最後更新：(.+?)｜/);if(match&&Date.now()-new Date(match[1]).getTime()>AUTO_REFRESH_MS){if(gpsPosition)await loadMyWeather(gpsPosition.lat,gpsPosition.lon);await loadAllWeather()}}});
+</script>
+</body>
+</html>
